@@ -1,0 +1,8 @@
+{"log_entries": [
+  {"type": "notify_log_entry", "created_at": "2026-12-01T14:09:05Z", "summary": "Notified Ana by push", "agent": {"summary": "PagerDuty"}},
+  {"type": "trigger_log_entry", "created_at": "2026-12-01T14:09:00Z", "summary": "Triggered through the API: TrackingApiErrorBudgetBurnFast", "agent": {"summary": "Alertmanager"}},
+  {"type": "acknowledge_log_entry", "created_at": "2026-12-01T14:12:30Z", "summary": "Acknowledged by Ana", "agent": {"summary": "Ana"}},
+  {"type": "annotate_log_entry", "created_at": "2026-12-01T14:20:00Z", "summary": "Note added", "channel": {"summary": "Rolling back tracking-ingest 1.42.0"}, "agent": {"summary": "Ana"}},
+  {"type": "escalate_log_entry", "created_at": "2026-12-01T14:25:00Z", "summary": "Escalated to level 2", "agent": {"summary": "Ana"}},
+  {"type": "resolve_log_entry", "created_at": "2026-12-01T15:02:00Z", "summary": "Resolved by Ana", "agent": {"summary": "Ana"}}
+]}

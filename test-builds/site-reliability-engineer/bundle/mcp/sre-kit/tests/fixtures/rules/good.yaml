@@ -1,0 +1,15 @@
+groups:
+  - name: tracking-api
+    rules:
+      - alert: TrackingApiErrorBudgetBurnFast
+        expr: |
+          slo:sli_error:ratio_rate1h{slo="tracking-api-availability"} > (14.4 * 0.001)
+          and
+          slo:sli_error:ratio_rate5m{slo="tracking-api-availability"} > (14.4 * 0.001)
+        for: 2m
+        labels: { severity: page, team: tracking }
+        annotations:
+          summary: tracking-api burning budget fast
+          runbook_url: https://runbooks.example.com/tracking-api-slo
+      - record: job:http_requests:rate5m
+        expr: sum by (job) (rate(http_requests_total[5m]))

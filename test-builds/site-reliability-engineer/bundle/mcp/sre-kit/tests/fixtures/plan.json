@@ -1,0 +1,143 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.16.1",
+ "resource_changes": [
+  {
+   "address": "aws_db_instance.main",
+   "type": "aws_db_instance",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {
+     "instance_class": "db.r7g.large",
+     "engine_version": "17.6"
+    },
+    "after": {
+     "instance_class": "db.r7g.large",
+     "engine_version": "17.6",
+     "deletion_protection": false,
+     "publicly_accessible": false
+    },
+    "replace_paths": [
+     [
+      "db_subnet_group_name"
+     ]
+    ]
+   },
+   "action_reason": "replace_because_cannot_update"
+  },
+  {
+   "address": "aws_iam_policy.ci",
+   "type": "aws_iam_policy",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {},
+    "after": {
+     "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+    }
+   }
+  },
+  {
+   "address": "aws_security_group.bastion",
+   "type": "aws_security_group",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "ingress": [
+      {
+       "from_port": 22,
+       "to_port": 22,
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "aws_security_group.alb",
+   "type": "aws_security_group",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "ingress": [
+      {
+       "from_port": 443,
+       "to_port": 443,
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket.tmp",
+   "type": "aws_s3_bucket",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "bucket": "tmp"
+    },
+    "after": null
+   }
+  },
+  {
+   "address": "aws_instance.worker",
+   "type": "aws_instance",
+   "change": {
+    "actions": [
+     "delete",
+     "create"
+    ],
+    "before": {},
+    "after": {}
+   }
+  },
+  {
+   "address": "aws_eks_cluster.main",
+   "type": "aws_eks_cluster",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "version": "1.36"
+    },
+    "after": {
+     "version": "1.37"
+    }
+   }
+  },
+  {
+   "address": "aws_cloudwatch_log_group.app",
+   "type": "aws_cloudwatch_log_group",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {},
+    "after": {}
+   }
+  }
+ ],
+ "resource_drift": [
+  {
+   "address": "aws_security_group.legacy"
+  }
+ ]
+}

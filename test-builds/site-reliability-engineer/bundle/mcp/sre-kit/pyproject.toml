@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sre-kit"
+version = "0.1.0"
+description = "Agent-native CLI and MCP server for SRE work: SLO budgets and burn-rate rules, alert linting, incident timelines and postmortems, capacity forecasts, Terraform plan risk, runbook linting"
+requires-python = ">=3.10"
+dependencies = ["click>=8.1", "PyYAML>=6", "mcp>=1.2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+srek = "srek.cli:main"
+srek-mcp = "srek.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["srek*"]

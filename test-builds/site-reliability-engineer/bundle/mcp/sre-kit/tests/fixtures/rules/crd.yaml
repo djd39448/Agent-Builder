@@ -1,0 +1,11 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: ingest, namespace: monitoring }
+spec:
+  groups:
+    - name: ingest
+      rules:
+        - alert: IngestFreshnessBurn
+          expr: slo:sli_error:ratio_rate6h{slo="ingest"} > 0.006 and slo:sli_error:ratio_rate30m{slo="ingest"} > 0.006
+          labels: { severity: page, team: ingest }
+          annotations: { summary: ingest stale, runbook_url: "https://runbooks.example.com/ingest-freshness#steps" }

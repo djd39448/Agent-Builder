@@ -1,0 +1,15 @@
+groups:
+  - name: noisy
+    rules:
+      - alert: HighCPU
+        expr: avg by (pod) (rate(container_cpu_usage_seconds_total[5m])) > 0.9
+        labels: { severity: critical }
+        annotations: { summary: CPU high }
+      - alert: NoSeverity
+        expr: up == 0
+        for: 5m
+      - alert: SlowPage
+        expr: sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+        for: 2h
+        labels: { severity: page, team: tracking }
+        annotations: { summary: errors, runbook_url: https://runbooks.example.com/missing-runbook }

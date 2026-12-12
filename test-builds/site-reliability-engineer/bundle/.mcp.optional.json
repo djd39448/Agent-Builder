@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "aws-eks": {
+      "command": "uvx",
+      "args": ["awslabs.eks-mcp-server@latest"],
+      "env": { "AWS_PROFILE": "${AWS_PROFILE}", "AWS_REGION": "${AWS_REGION}" }
+    },
+    "datadog": {
+      "type": "http",
+      "url": "${DATADOG_MCP_URL}"
+    }
+  }
+}

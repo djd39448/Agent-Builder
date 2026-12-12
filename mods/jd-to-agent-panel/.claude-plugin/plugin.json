@@ -1,0 +1,41 @@
+{
+  "name": "jd-to-agent-panel",
+  "version": "0.1.0",
+  "description": "/jd-to-agent: a side panel that builds an agent bundle from job descriptions into a staging folder, sandboxes it, runs its acceptance scenarios, then pushes on Approve or deletes on Discard.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "stagingRoot": {
+      "type": "string",
+      "title": "Staging folder",
+      "description": "Where builds are staged before you approve them (~ is your home folder).",
+      "default": "~/jd-to-agent-staging"
+    },
+    "defaultRepo": {
+      "type": "string",
+      "title": "Default target repo",
+      "description": "A local clone path, or owner/repo on GitHub.",
+      "default": "~/Sendem/Agent-Builder"
+    },
+    "buildPermissionMode": {
+      "type": "string",
+      "title": "Build permission mode",
+      "description": "Permission mode for the claude -p process that runs the jd-to-agent skill.",
+      "default": "auto",
+      "options": ["auto", "acceptEdits", "dontAsk"]
+    },
+    "sandboxPermissionMode": {
+      "type": "string",
+      "title": "Sandbox permission mode",
+      "description": "Permission mode for the sandbox agent and acceptance runs.",
+      "default": "auto",
+      "options": ["auto", "acceptEdits", "plan", "dontAsk"]
+    },
+    "judgeModel": {
+      "type": "string",
+      "title": "Acceptance judge model",
+      "description": "Model that grades each acceptance scenario.",
+      "default": "sonnet",
+      "options": ["haiku", "sonnet", "opus"]
+    }
+  }
+}

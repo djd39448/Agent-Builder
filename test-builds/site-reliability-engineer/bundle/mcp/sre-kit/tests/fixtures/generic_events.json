@@ -1,0 +1,8 @@
+{"events": [
+  {"time": "2026-12-03T09:00:00Z", "kind": "deploy", "text": "carrier-api 2.3.1 deployed"},
+  {"time": "2026-12-03T09:02:00Z", "kind": "impact_start", "text": "5xx rises"},
+  {"time": "2026-12-03T09:10:00Z", "kind": "detected", "text": "SLOBurnRateFast fired"},
+  {"time": "2026-12-03T09:11:00Z", "kind": "acknowledged", "text": "on-call ack"},
+  {"time": "2026-12-03T09:20:00Z", "kind": "mitigated", "text": "rollback complete"},
+  {"time": "2026-12-03T10:00:00Z", "kind": "resolved", "text": "incident closed"}
+]}

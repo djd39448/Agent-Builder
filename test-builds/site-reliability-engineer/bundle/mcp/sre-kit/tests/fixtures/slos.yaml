@@ -1,0 +1,15 @@
+slos:
+  - name: tracking-api-availability
+    service: tracking-api
+    team: tracking
+    objective: 99.9
+    window: 30d
+    good: sum(rate(http_requests_total{job="tracking-api",code!~"5.."}[{{window}}]))
+    total: sum(rate(http_requests_total{job="tracking-api"}[{{window}}]))
+    runbook_url: https://runbooks.example.com/tracking-api-slo
+  - name: tracking-api-latency
+    service: tracking-api
+    objective: 99
+    window: 28d
+    bad: sum(rate(http_request_duration_seconds_count{job="tracking-api"}[{{window}}])) - sum(rate(http_request_duration_seconds_bucket{job="tracking-api",le="0.3"}[{{window}}]))
+    total: sum(rate(http_request_duration_seconds_count{job="tracking-api"}[{{window}}]))
