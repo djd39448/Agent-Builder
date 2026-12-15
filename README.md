@@ -17,6 +17,18 @@ research the KB, inventory tools, map tools to MCPs (connectors → official →
 build missing MCPs with the CLI-Anything method, write role skills, bootstrap and acceptance check,
 deliver.
 
+## Use the panel (recommended)
+`mods/jd-to-agent-panel/` puts the meta-skill in a side panel in Claude Code: paste job descriptions, build
+into a local staging folder, chat with the agent in a sandbox, run its acceptance scenarios, then Approve
+(push) or Discard. Install it at a `claude` prompt:
+
+```
+/plugin install jd-to-agent-panel --marketplace Just-Sendem/Agent-Builder
+```
+
+Then type `/jd-to-agent`, or ask Claude to use the jd-to-agent skill: both open the panel. Details in
+`mods/jd-to-agent-panel/README.md`.
+
 ## Use the Android SDET bundle
 See `roles/android-sdet/README.md`.
 

@@ -1,0 +1,11 @@
+{
+  "name": "agent-builder",
+  "owner": { "name": "Sendem" },
+  "plugins": [
+    {
+      "name": "jd-to-agent-panel",
+      "source": "./mods/jd-to-agent-panel",
+      "description": "/jd-to-agent side panel: job descriptions in, a staged, sandboxed and acceptance-tested agent bundle out; pushes only on Approve."
+    }
+  ]
+}

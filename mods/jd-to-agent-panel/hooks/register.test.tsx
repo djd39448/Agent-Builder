@@ -44,8 +44,10 @@ test('acceptance.md: the scenario table is read, the coverage table is not', asy
 
 test('the panel takes a role, job descriptions and a branch, on each surface', async ($, on) => {
   on('command.register', () => ({ value: { command: 'jd-to-agent' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__jd-to-agent-panel__fill_panel' } }))
+  on('session.root', () => ({ value: '/work/elsewhere' }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('env.get', () => ({ value: '/Users/test' }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/Users/test' : undefined }))
   on('fs.exists', () => ({ value: false }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -76,7 +78,9 @@ test('the panel takes a role, job descriptions and a branch, on each surface', a
 
 test('a build cut off by a reload reads as interrupted', async ($, on) => {
   on('command.register', () => ({ value: { command: 'jd-to-agent' } }))
-  on('env.get', () => ({ value: '/Users/test' }))
+  on('tool.register', () => ({ value: { tool: 'mcp__jd-to-agent-panel__fill_panel' } }))
+  on('session.root', () => ({ value: '/work/elsewhere' }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/Users/test' : undefined }))
   on('fs.exists', () => ({ value: false }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   // What the previous load wrote: a build still marked as running.
@@ -113,7 +117,9 @@ test('a build cut off by a reload reads as interrupted', async ($, on) => {
 
 test('a finished build draws the sandbox, scenarios and ship card', async ($, on) => {
   on('command.register', () => ({ value: { command: 'jd-to-agent' } }))
-  on('env.get', () => ({ value: '/Users/test' }))
+  on('tool.register', () => ({ value: { tool: 'mcp__jd-to-agent-panel__fill_panel' } }))
+  on('session.root', () => ({ value: '/work/elsewhere' }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/Users/test' : undefined }))
   on('fs.exists', () => ({ value: false }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   const stored: Record<string, unknown> = {
@@ -178,4 +184,42 @@ test('a finished build draws the sandbox, scenarios and ship card', async ($, on
     expect((await ui.find({ type: 'Text', text: /JIRA_TOKEN/ }))?.text).toContain('jira')
     await ui.unmount()
   }
+})
+
+test('invoking the skill opens the panel, and Claude fills it from chat', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'jd-to-agent' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__jd-to-agent-panel__fill_panel' } }))
+  on('session.root', () => ({ value: '/work/Agent-Builder' }))
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/Users/test' : undefined }))
+  on('fs.exists', (_, e) => ({ value: e.path === '/work/Agent-Builder/meta-skill/jd-to-agent/SKILL.md' }))
+  const opened: string[] = []
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  // Another skill passes through untouched.
+  expect((await $.skill.prompt({ skill: 'commit', text: 'commit text' })).text).toBe('commit text')
+  expect(opened.length).toBe(0)
+
+  const redirected = await $.skill.prompt({ skill: 'jd-to-agent', text: 'the whole skill' })
+  expect(redirected.text).toContain('panel is now open')
+  expect(redirected.text).toContain('mcp__jd-to-agent-panel__fill_panel')
+  expect(opened).toEqual(['jd-to-agent'])
+
+  const filled = await $.tool.call({
+    tool: 'mcp__jd-to-agent-panel__fill_panel',
+    role: 'Site Reliability Engineer',
+    jds: ['Posting one text', 'Posting two text'],
+  } as never)
+  expect(JSON.stringify(filled)).toContain('2 job descriptions')
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'jd-1' })).toBeDefined()
+  // The clone the session runs in is the default repo.
+  expect(JSON.stringify(await ui.find({ type: 'Text', text: /Agent-Builder/ }))).toContain('/work/Agent-Builder')
+  await ui.unmount()
 })

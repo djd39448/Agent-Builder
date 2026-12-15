@@ -1,7 +1,7 @@
 {
   "name": "jd-to-agent-panel",
-  "version": "0.1.0",
-  "description": "/jd-to-agent: a side panel that builds an agent bundle from job descriptions into a staging folder, sandboxes it, runs its acceptance scenarios, then pushes on Approve or deletes on Discard.",
+  "version": "0.2.0",
+  "description": "/jd-to-agent: a side panel that builds an agent bundle from job descriptions into a staging folder, sandboxes it, runs its acceptance scenarios, then pushes on Approve or deletes on Discard. Invoking the jd-to-agent skill opens it.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "stagingRoot": {
@@ -13,29 +13,48 @@
     "defaultRepo": {
       "type": "string",
       "title": "Default target repo",
-      "description": "A local clone path, or owner/repo on GitHub.",
-      "default": "~/Sendem/Agent-Builder"
+      "description": "A local clone path, or owner/repo on GitHub. Blank: the Agent-Builder clone you start Claude in, else Just-Sendem/Agent-Builder.",
+      "default": ""
     },
     "buildPermissionMode": {
       "type": "string",
       "title": "Build permission mode",
       "description": "Permission mode for the claude -p process that runs the jd-to-agent skill.",
       "default": "auto",
-      "options": ["auto", "acceptEdits", "dontAsk"]
+      "options": [
+        "auto",
+        "acceptEdits",
+        "dontAsk"
+      ]
     },
     "sandboxPermissionMode": {
       "type": "string",
       "title": "Sandbox permission mode",
       "description": "Permission mode for the sandbox agent and acceptance runs.",
       "default": "auto",
-      "options": ["auto", "acceptEdits", "plan", "dontAsk"]
+      "options": [
+        "auto",
+        "acceptEdits",
+        "plan",
+        "dontAsk"
+      ]
     },
     "judgeModel": {
       "type": "string",
       "title": "Acceptance judge model",
       "description": "Model that grades each acceptance scenario.",
       "default": "sonnet",
-      "options": ["haiku", "sonnet", "opus"]
+      "options": [
+        "haiku",
+        "sonnet",
+        "opus"
+      ]
+    },
+    "openOnSkill": {
+      "type": "boolean",
+      "title": "Open the panel when the skill runs",
+      "description": "Invoking the jd-to-agent skill opens this panel instead of building in the chat.",
+      "default": true
     }
   }
 }

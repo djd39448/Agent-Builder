@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "agent-builder": {
+      "source": { "source": "github", "repo": "Just-Sendem/Agent-Builder" }
+    }
+  },
+  "enabledPlugins": {
+    "jd-to-agent-panel@agent-builder": true
+  }
+}

@@ -67,6 +67,10 @@ let setupCtl: Ctl | undefined
 const acceptCtls = new Set<Ctl>()
 let raw: string[] = []
 let lastRawBump = 0
+/** The Agent-Builder clone this session runs in, when it runs in one. */
+let autoRepo = ''
+/** This session is one of the panel's own `claude -p` children. */
+let isChild = false
 
 // ---------------------------------------------------------------- helpers
 
@@ -76,7 +80,26 @@ type Opts = {
   buildPermissionMode: string
   sandboxPermissionMode: string
   judgeModel: string
+  openOnSkill: boolean
 }
+
+/** The shared repo, used when no repo is set and the session isn't in a clone of it. */
+const SHARED_REPO = 'Just-Sendem/Agent-Builder'
+
+/** The repo a build reads and Approve pushes to when the form leaves it blank. */
+function repoDefault(opts: Opts): string {
+  return opts.defaultRepo.trim() || autoRepo || SHARED_REPO
+}
+
+const FILL_TOOL = 'mcp__jd-to-agent-panel__fill_panel'
+
+const SKILL_REDIRECT = `The jd-to-agent panel is now open beside the chat. Builds run there, not in this conversation: the panel stages the bundle in a local folder, sandboxes it, runs its acceptance scenarios, and pushes only when the user presses Approve.
+
+Do not run the jd-to-agent phases here.
+
+If the user's message holds job descriptions (pasted text), a role name, a repo or a branch, call the ${FILL_TOOL} tool (load it with ToolSearch first if it is not loaded) to put them in the panel: each posting's full text as one item of \`jds\`, unchanged. For a link or a file, read it first and pass its text. Then tell the user, in a sentence or two, to check the panel and press Build.
+
+If they gave none, tell them in one sentence that the panel is open and to paste their job descriptions there.`
 
 function expand(p: string): string {
   const t = p.trim()
@@ -356,7 +379,7 @@ async function startBuild($: EngineInterface, opts: Opts) {
   const slug = slugOf(role)
   if (!slug) return setNote($, 'Give the role a name first.')
   if (jds.length === 0) return setNote($, 'Paste at least one job description.')
-  const repoSpec = f.repo.trim() || opts.defaultRepo
+  const repoSpec = f.repo.trim() || repoDefault(opts)
   const stagingRoot = expand(opts.stagingRoot)
   const dir = prev && prev.slug === slug ? prev.dir : `${stagingRoot}/${slug}-${stamp()}`
   const startedAt = Date.now()
@@ -990,7 +1013,7 @@ async function approve($: EngineInterface, opts: Opts) {
   await update($, run, x => (x ? { ...x, push: { status: 'pushing' as const, log: `Pushing to ${branch}…`, branch } } : x))
   try {
     let repoPath = r.repoPath
-    const repoSpec = f.repo.trim() || opts.defaultRepo
+    const repoSpec = f.repo.trim() || repoDefault(opts)
     if (!repoPath || repoSpec !== r.repo) {
       const res = await sh($, 'resolve-repo.sh', [repoSpec, `${expand(opts.stagingRoot)}/.repos`])
       if (!res.ok) throw new Error(res.out)
@@ -1058,23 +1081,52 @@ async function discard($: EngineInterface, opts: Opts) {
 export const register: Register = (on, options) => {
   const opts: Opts = {
     stagingRoot: String(options.stagingRoot ?? '~/jd-to-agent-staging'),
-    defaultRepo: String(options.defaultRepo ?? '~/Sendem/Agent-Builder'),
+    defaultRepo: String(options.defaultRepo ?? ''),
     buildPermissionMode: String(options.buildPermissionMode ?? 'auto'),
     sandboxPermissionMode: String(options.sandboxPermissionMode ?? 'auto'),
     judgeModel: String(options.judgeModel ?? 'sonnet'),
+    openOnSkill: options.openOnSkill !== false,
   }
 
   on('session.start', async ($, e, next) => {
     home = (await $.env.get('HOME')) ?? ''
+    // The panel's own build, sandbox and acceptance runs load this mod too
+    // when it is installed for the user: there it stays out of the way.
+    isChild = Boolean(await $.env.get('JD_TO_AGENT_CHILD'))
+    if (isChild) return next(e)
+    // Inside a clone of Agent-Builder, that clone is the default repo.
+    try {
+      const root = await $.session.root()
+      if (await $.fs.exists(`${root}/meta-skill/jd-to-agent/SKILL.md`)) autoRepo = root
+    } catch {
+      // no project root: the shared repo stays the default
+    }
     await $.command.register({
       name: 'jd-to-agent',
       description: 'Open the jd-to-agent panel: job descriptions in, a sandboxed agent bundle out',
+    })
+    await $.tool.register({
+      name: 'fill_panel',
+      title: 'Fill the jd-to-agent panel',
+      description:
+        "Put a role name, job descriptions, a target repo or a branch into the jd-to-agent panel and open it. Each item of `jds` is one posting's full text. Fields left out keep what the panel has. It never starts a build: the user presses Build.",
+      searchHint: 'jd-to-agent panel job description fill',
+      whenToUse: 'After the jd-to-agent skill opens its panel, to pass on the job descriptions the user gave in chat.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string', description: 'The role name, as the user said it.' },
+          jds: { type: 'array', items: { type: 'string' }, description: "Each posting's full text, unchanged." },
+          repo: { type: 'string', description: 'A local clone path, or owner/repo on GitHub.' },
+          branch: { type: 'string', description: 'The branch Approve pushes to.' },
+        },
+      },
     })
     // A marker file asks for the panel once, at the next load.
     const marker = `${$.plugin.root}/.open-on-load`
     if (await $.fs.exists(marker)) {
       await $.fs.remove(marker)
-      await update($, form, f => (f.repo ? f : { ...f, repo: opts.defaultRepo }))
+      await update($, form, f => (f.repo ? f : { ...f, repo: repoDefault(opts) }))
       void $.ui.open({ id: PANE, title: 'jd-to-agent', focus: true })
     }
     // A request file starts one build at the next load: { role, jds, repo?, branch? }.
@@ -1089,7 +1141,7 @@ export const register: Register = (on, options) => {
           await update($, form, () => ({
             role: String(req.role),
             jds,
-            repo: req.repo ?? opts.defaultRepo,
+            repo: req.repo ?? repoDefault(opts),
             branch: req.branch ?? '',
           }))
           await update($, view, x => ({ ...x, tab: 'build' as const, help: false }))
@@ -1129,9 +1181,52 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: 'jd-to-agent' }, async $ => {
     if (!home) home = (await $.env.get('HOME')) ?? ''
-    await update($, form, f => (f.repo ? f : { ...f, repo: opts.defaultRepo }))
+    await update($, form, f => (f.repo ? f : { ...f, repo: repoDefault(opts) }))
     await $.ui.open({ id: PANE, title: 'jd-to-agent', focus: true })
     return { text: 'jd-to-agent panel opened.' }
+  })
+
+  // Invoking the jd-to-agent skill (typed as /jd-to-agent or run by Claude)
+  // opens the panel, and Claude hands the panel what was pasted in chat.
+  on('skill.prompt', async ($, e, next) => {
+    if (isChild || !opts.openOnSkill || !/(^|:)jd-to-agent$/.test(e.skill)) return next(e)
+    if (!home) home = (await $.env.get('HOME')) ?? ''
+    await update($, form, f => (f.repo ? f : { ...f, repo: repoDefault(opts) }))
+    await $.ui.open({ id: PANE, title: 'jd-to-agent', focus: true })
+    return { text: SKILL_REDIRECT }
+  })
+
+  on('tool.run', { tool: FILL_TOOL }, async ($, e) => {
+    const input = e as unknown as { role?: unknown; jds?: unknown; repo?: unknown; branch?: unknown }
+    const text = (s: string) => ({ result: { ok: true }, content: [{ type: 'text' as const, text: s }] })
+    if ((await read($, run))?.status === 'building') {
+      return text('A build is running in the panel, so nothing was changed. Tell the user to wait for it or stop it first.')
+    }
+    const str = (x: unknown) => (typeof x === 'string' && x.trim() ? x.trim() : undefined)
+    const jds = Array.isArray(input.jds) ? input.jds.map(x => String(x ?? '').trim()).filter(Boolean) : []
+    const role = str(input.role)
+    const repo = str(input.repo)
+    const branch = str(input.branch)
+    await update($, form, f => ({
+      role: role ?? f.role,
+      jds: jds.length ? jds : f.jds,
+      repo: repo ?? (f.repo || repoDefault(opts)),
+      branch: branch ?? f.branch,
+    }))
+    await update($, view, x => ({ ...x, tab: 'build' as const, help: false, note: undefined }))
+    await $.ui.open({ id: PANE, title: 'jd-to-agent', focus: true })
+    const f = await read($, form)
+    const filled = [
+      role && `role "${role}"`,
+      jds.length && `${jds.length} job description${jds.length === 1 ? '' : 's'}`,
+      repo && `repo ${repo}`,
+      branch && `branch ${branch}`,
+    ].filter(Boolean)
+    const missing = [!f.role.trim() && 'a role name', !f.jds.some(j => j.trim()) && 'a job description'].filter(Boolean)
+    return text(
+      `${filled.length ? `Put ${filled.join(', ')} in the panel.` : 'Opened the panel; nothing to fill.'}` +
+        (missing.length ? ` It still needs ${missing.join(' and ')} before Build.` : ' The user checks it and presses Build.'),
+    )
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -1149,7 +1244,7 @@ export const register: Register = (on, options) => {
     const slug = slugOf(f.role) || r?.slug || ''
     const folder = `roles/${slug || '<role-slug>'}/`
     const branch = f.branch.trim() || (slug ? `add-${slug}` : 'add-<role-slug>')
-    const repoShown = f.repo.trim() || opts.defaultRepo
+    const repoShown = f.repo.trim() || repoDefault(opts)
     const tab = r?.sandboxReady ? v.tab : 'build'
     const showHelp = v.help ?? !r
     const setView = (patch: Partial<JdView>) => void update($, view, x => ({ ...x, ...patch }))
@@ -1654,7 +1749,7 @@ export const register: Register = (on, options) => {
                 <Input
                   key="repo"
                   label="Repo"
-                  placeholder={opts.defaultRepo}
+                  placeholder={repoDefault(opts)}
                   value={f.repo}
                   onInput={text => setForm({ repo: text })}
                   onSubmit={text => setForm({ repo: text })}
