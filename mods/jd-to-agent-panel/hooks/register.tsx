@@ -1198,7 +1198,7 @@ export const register: Register = (on, options) => {
 
   on('tool.run', { tool: FILL_TOOL }, async ($, e) => {
     const input = e as unknown as { role?: unknown; jds?: unknown; repo?: unknown; branch?: unknown }
-    const text = (s: string) => ({ result: { ok: true }, content: [{ type: 'text' as const, text: s }] })
+    const text = (s: string) => ({ result: s })
     if ((await read($, run))?.status === 'building') {
       return text('A build is running in the panel, so nothing was changed. Tell the user to wait for it or stop it first.')
     }

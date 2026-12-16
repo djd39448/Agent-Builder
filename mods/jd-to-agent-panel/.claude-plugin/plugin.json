@@ -1,6 +1,6 @@
 {
   "name": "jd-to-agent-panel",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "/jd-to-agent: a side panel that builds an agent bundle from job descriptions into a staging folder, sandboxes it, runs its acceptance scenarios, then pushes on Approve or deletes on Discard. Invoking the jd-to-agent skill opens it.",
   "types": "./types/index.d.ts",
   "userConfig": {
