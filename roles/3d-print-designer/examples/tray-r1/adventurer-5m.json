@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "target": "ad5m",
+  "stl_sha256": "f3d76289ea4c25240cd8521d2430dd1ecb2492adc26cd9029c12ab82ccbc300a",
+  "size_mm": [
+    140.0,
+    90.0,
+    18.0
+  ],
+  "bed_mm": [
+    220,
+    220,
+    220
+  ],
+  "review_required": true,
+  "warnings": [],
+  "generator": "OrcaSlicer 2.5.4",
+  "settings": {
+    "printer_model": "Flashforge Adventurer 5M",
+    "printer_settings_id": "Flashforge Adventurer 5M 0.4 Nozzle",
+    "print_settings_id": "0.20mm Standard @Flashforge AD5M 0.4 Nozzle",
+    "filament_settings_id": "Generic PLA @Flashforge",
+    "nozzle_diameter": "0.4",
+    "layer_height": "0.2",
+    "filament_type": "PLA",
+    "use_relative_e_distances": "1",
+    "enable_support": "0",
+    "printable_area": "-110x-110,110x-110,110x110,-110x110",
+    "printable_height": "220"
+  },
+  "plate": "Cool Plate",
+  "layers": 90,
+  "top_layer_mm": 18.0,
+  "extrusion_moves": 54810,
+  "extrusion_xy_bounds_mm": [
+    [
+      -69.79,
+      -44.79
+    ],
+    [
+      69.79,
+      44.79
+    ]
+  ],
+  "filament_g": 44.46,
+  "normal_time": "54m 33s",
+  "gcode_sha256": "47ca3e7432ca89219f579fc84bd22cdb04b0acf1af7ee6d71171279c73b34756",
+  "excluded_area": "0x0"
+}

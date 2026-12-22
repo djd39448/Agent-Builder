@@ -1,5 +1,13 @@
 # jd-to-agent
 
+## Codex edition
+
+Open [codex](codex/START-HERE.md) as its own Codex project and ask `$jd-to-agent` to build a specialist. The optional standalone panel works alongside a signed-in Codex CLI. See [migration and checks](CODEX.md).
+
+The [3D Print Designer](roles/3d-print-designer/START-HERE.md) is a complete standalone example. Open its folder directly in Codex. It includes eight skills, editable geometry, a dimensioned drawing and slicing checks for two printer profiles.
+
+## Claude edition
+
 Give it a job description; get back everything a fresh Claude session needs to work as that specialist:
 a knowledge base, a tool inventory, each tool mapped to an MCP server (or a new one built where none
 exists), the role's skills, and a bootstrap (`CLAUDE.md`, `.mcp.json`, `setup.sh`).

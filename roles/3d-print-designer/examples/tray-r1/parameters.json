@@ -1,0 +1,46 @@
+{
+  "units": "mm",
+  "parameters": {
+    "width": 140.0,
+    "depth": 90.0,
+    "height": 18.0,
+    "wall": 2.4,
+    "floor": 2.4,
+    "radius": 12.0
+  },
+  "segments_per_quarter": 16,
+  "inspection": {
+    "ok": true,
+    "units": "mm",
+    "facets": 544,
+    "vertices": 274,
+    "bounds_mm": [
+      [
+        -70.0,
+        -45.0,
+        0.0
+      ],
+      [
+        70.0,
+        45.0,
+        18.0
+      ]
+    ],
+    "size_mm": [
+      140.0,
+      90.0,
+      18.0
+    ],
+    "components": 1,
+    "degenerate_faces": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "winding_conflicts": 0,
+    "nonpositive_components": 0,
+    "watertight_edges": true,
+    "winding_ok": true,
+    "volume_mm3": 46106.300825762926,
+    "bed_mm": null,
+    "fits_bed": null
+  }
+}

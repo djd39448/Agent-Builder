@@ -1,0 +1,2 @@
+# JD to Agent for Codex
+This is a builder workspace. When asked to build a specialist, read and use `.agents/skills/jd-to-agent/SKILL.md` even if skills are hidden in the UI. Begin with the user's actual brief. Keep each new project in its own fresh `runs/<role>-<revision>/bundle/`. No changes to other projects, accounts or global settings. A request to try a specialist means use a separate copy of that role with its own AGENTS.md. For help, use START-HERE.md.

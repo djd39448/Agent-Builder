@@ -1,0 +1,90 @@
+{
+  "kobra-x": {
+    "bed_mm": [
+      260,
+      260,
+      260
+    ],
+    "printer_model": "Anycubic Kobra X",
+    "profiles": {
+      "machine": [
+        {
+          "name": "Anycubic Kobra X 0.4 nozzle",
+          "sha256": "16f0315383b03bfe4ffb39a1d4dbdfeeba5ef38f4e738f344469e66a90246c9c"
+        }
+      ],
+      "process": [
+        {
+          "name": "0.20mm Standard @Anycubic Kobra X 0.4 nozzle",
+          "sha256": "1e5dfe1f86f1d53a8fb302fa6fc361acead459889b32102df31cab51cb81de4f"
+        }
+      ],
+      "filament": [
+        {
+          "name": "Anycubic PLA @Anycubic Kobra X 0.4 nozzle",
+          "sha256": "eaf4cc7c128737e5cd8d63e2ed1f5ec356a694650fd57e1009ff960bde1e57d3"
+        }
+      ]
+    }
+  },
+  "ad5m": {
+    "bed_mm": [
+      220,
+      220,
+      220
+    ],
+    "printer_model": "Flashforge Adventurer 5M",
+    "profiles": {
+      "machine": [
+        {
+          "name": "fdm_machine_common",
+          "sha256": "cce8dad3a72eed9df024edd4218d9f1ff9f671a58006ae3acef941aa54a51253"
+        },
+        {
+          "name": "fdm_flashforge_common",
+          "sha256": "b2e54f3ba43492e84ae604139ca84b59b09fbfa3e1f81ddc382bef2f09e85a47"
+        },
+        {
+          "name": "fdm_adventurer5m_common",
+          "sha256": "9e4962d9f10044545bc562ae22672def93657e90fd90de1f5b58b26b35030424"
+        },
+        {
+          "name": "Flashforge Adventurer 5M 0.4 Nozzle",
+          "sha256": "34b2b9d22fed2157f956f263bc28491c7ef53764bf4f5ca3f6a302cdad342958"
+        }
+      ],
+      "process": [
+        {
+          "name": "fdm_process_common",
+          "sha256": "100c105e080c9c29b3fd2f5c9d2840ae4c716408dd1a8284bedea3dedccc92f4"
+        },
+        {
+          "name": "fdm_process_flashforge_common",
+          "sha256": "f6ff7426a41d6516a3d0b2c6988dcc07dd224e3d41de5824f7c3342d02d7b9ce"
+        },
+        {
+          "name": "fdm_process_flashforge_0.20",
+          "sha256": "4b1843bb9a80158d883f97b06c80e8de7b3b4cfcb33f360ab9461b5469ba2e8c"
+        },
+        {
+          "name": "0.20mm Standard @Flashforge AD5M 0.4 Nozzle",
+          "sha256": "d3d19d4bb0289af28375b6c3c8c71c17c1f6b76a3823523f17feefd8fd3ac105"
+        }
+      ],
+      "filament": [
+        {
+          "name": "fdm_filament_common",
+          "sha256": "f3e9217dbc09b202b2261e4a49eb9d6a5d4db68e3fe8b4ffeabd958e34066ff2"
+        },
+        {
+          "name": "fdm_filament_pla",
+          "sha256": "0b21ecbcc5fe8289029bc2bbd3f680270eb74407ca912139609316c57ab5f1c5"
+        },
+        {
+          "name": "Generic PLA @Flashforge",
+          "sha256": "a54de82d2c5eab5b27c001cfe11c411691c1753fc85c63dc4712efa26d4d89c6"
+        }
+      ]
+    }
+  }
+}

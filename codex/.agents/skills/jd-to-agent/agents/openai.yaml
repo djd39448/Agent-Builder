@@ -1,0 +1,4 @@
+interface:
+  display_name: "JD to Agent"
+  short_description: "Build and test a Codex specialist from a job description"
+  default_prompt: "Use $jd-to-agent to refine this job description and build a tested specialist project."
